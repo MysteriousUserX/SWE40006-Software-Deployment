@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+    <Package Name="NoteTaker"
+             Manufacturer="Nguyen Duc Tam"
+             Version="1.0.0.0"
+             UpgradeCode="63039F2A-834C-4D40-B586-624D82A5F402">
+
+        <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+        <MediaTemplate EmbedCab="yes" />
+
+        <Feature Id="ProductFeature" Title="NoteTaker" Level="1">
+            <ComponentGroupRef Id="ProductComponents" />
+        </Feature>
+
+        <StandardDirectory Id="ProgramFilesFolder">
+            <Directory Id="INSTALLFOLDER" Name="NoteTaker">
+                <!-- Main Application Files -->
+                <Component Id="NoteTaker.exe" Guid="7F81F1A7-A804-428E-81BA-EE39F7971FD9">
+                    <File Id="NoteTaker.exe" 
+                          Source="..\src\bin\Release\net10.0-windows\NoteTaker.exe" 
+                          KeyPath="yes" />
+                </Component>
+                <Component Id="NoteTaker.dll" Guid="7EDBB016-F666-4C0E-8D62-57470CCDFD50">
+                    <File Id="NoteTaker.dll" 
+                          Source="..\src\bin\Release\net10.0-windows\NoteTaker.dll" />
+                </Component>
+                <Component Id="NoteTaker.runtimeconfig.json" Guid="1F56491A-1B18-45D5-8872-EFD77094F66A">
+                    <File Id="NoteTaker.runtimeconfig.json" 
+                          Source="..\src\bin\Release\net10.0-windows\NoteTaker.runtimeconfig.json" />
+                </Component>
+                <Component Id="NoteTaker.deps.json" Guid="2FA6DD9C-E74A-4D6E-AE30-3F3B5E73BDB0">
+                    <File Id="NoteTaker.deps.json" 
+                          Source="..\src\bin\Release\net10.0-windows\NoteTaker.deps.json" />
+                </Component>
+                
+                <!-- External Dependencies (NuGet Packages) -->
+                <Component Id="Newtonsoft.Json.dll" Guid="5A6B7C8D-9E0F-1234-5678-9ABCDEF01234">
+                    <File Id="Newtonsoft.Json.dll" 
+                          Source="..\src\bin\Release\net10.0-windows\Newtonsoft.Json.dll" />
+                </Component>
+            </Directory>
+        </StandardDirectory>
+
+        <ComponentGroup Id="ProductComponents">
+            <ComponentRef Id="NoteTaker.exe" />
+            <ComponentRef Id="NoteTaker.dll" />
+            <ComponentRef Id="NoteTaker.runtimeconfig.json" />
+            <ComponentRef Id="NoteTaker.deps.json" />
+            <ComponentRef Id="Newtonsoft.Json.dll" />
+        </ComponentGroup>
+    </Package>
+</Wix>
