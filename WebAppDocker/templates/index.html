@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A sleek task tracker web app running in Docker"
+    />
+    <title>TaskFlow — Task Tracker</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>✦ TaskFlow</h1>
+        <p>Stay organized. Get things done.</p>
+      </header>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="number" id="totalCount">0</div>
+          <div class="label">Total</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="activeCount">0</div>
+          <div class="label">Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="doneCount">0</div>
+          <div class="label">Done</div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input
+          type="text"
+          id="taskInput"
+          placeholder="What needs to be done?"
+          autocomplete="off"
+        />
+        <button id="addBtn" onclick="addTask()">Add Task</button>
+      </div>
+
+      <div class="task-list" id="taskList"></div>
+
+      <footer class="footer">Running inside <span>Docker</span> 🐳</footer>
+    </div>
+
+    <script>
+      const taskInput = document.getElementById("taskInput");
+      const taskList = document.getElementById("taskList");
+
+      // Add on Enter
+      taskInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addTask();
+      });
+
+      async function loadTasks() {
+        const res = await fetch("/api/tasks");
+        const tasks = await res.json();
+        renderTasks(tasks);
+      }
+
+      async function addTask() {
+        const title = taskInput.value.trim();
+        if (!title) return;
+
+        taskInput.value = "";
+        await fetch("/api/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+        loadTasks();
+      }
+
+      async function toggleTask(id) {
+        await fetch(`/api/tasks/${id}`, { method: "PUT" });
+        loadTasks();
+      }
+
+      async function deleteTask(id, el) {
+        el.closest(".task-item").classList.add("removing");
+        setTimeout(async () => {
+          await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+          loadTasks();
+        }, 280);
+      }
+
+      function renderTasks(tasks) {
+        // Update stats
+        document.getElementById("totalCount").textContent = tasks.length;
+        document.getElementById("activeCount").textContent = tasks.filter(
+          (t) => !t.completed,
+        ).length;
+        document.getElementById("doneCount").textContent = tasks.filter(
+          (t) => t.completed,
+        ).length;
+
+        if (tasks.length === 0) {
+          taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>No tasks yet. Add one above!</p>
+                    </div>`;
+          return;
+        }
+
+        taskList.innerHTML = tasks
+          .map(
+            (t, i) => `
+                <div class="task-item ${t.completed ? "completed" : ""}" style="animation-delay: ${i * 0.05}s">
+                    <div class="checkbox ${t.completed ? "checked" : ""}" onclick="toggleTask('${t.id}')"></div>
+                    <div class="task-content">
+                        <div class="task-title">${escapeHtml(t.title)}</div>
+                        <div class="task-date">${t.created_at}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask('${t.id}', this)" title="Delete">✕</button>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function escapeHtml(text) {
+        const d = document.createElement("div");
+        d.textContent = text;
+        return d.innerHTML;
+      }
+
+      loadTasks();
+    </script>
+  </body>
+</html>
